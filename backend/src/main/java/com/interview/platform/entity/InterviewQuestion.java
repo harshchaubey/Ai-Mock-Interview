@@ -19,6 +19,7 @@ public class InterviewQuestion {
 
     @ManyToOne
     @JoinColumn(name = "interview_session_id")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private InterviewSession interviewSession;
 
     @Column(columnDefinition = "TEXT")

@@ -1,55 +1,84 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
-import { Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../services/api';
 
 const Login = () => {
-    const { login } = useContext(AuthContext);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const { login } = useContext(AuthContext);
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setLoading(true);
+        setError('');
         try {
-            await login(email, password);
+            const res = await api.post('/auth/login', { email, password });
+            login(res.data.token);
+            navigate('/dashboard');
         } catch (err) {
-            setError('Invalid credentials');
+            setError('Invalid credentials or network error');
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <div className="flex justify-center items-center min-h-screen bg-gray-900 px-4">
-            <div className="w-full max-w-md bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-700">
-                <h2 className="text-3xl font-bold text-center mb-8 text-white">Welcome Back</h2>
-                {error && <div className="bg-red-500/20 border border-red-500 text-red-300 px-4 py-2 rounded mb-4">{error}</div>}
+        <div className="min-h-screen flex items-center justify-center bg-[#09090b] px-4 relative">
+            <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none"></div>
+            
+            <div className="w-full max-w-md bg-surface/50 backdrop-blur-xl border border-border rounded-2xl shadow-2xl p-8 z-10 relative">
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold text-white tracking-tight mb-2">Welcome Back</h2>
+                    <p className="text-zinc-400 text-sm">Sign in to continue your interview prep</p>
+                </div>
                 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                {error && (
+                    <div className="mb-6 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium text-center">
+                        {error}
+                    </div>
+                )}
+                
+                <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Email</label>
-                        <input
-                            type="email"
-                            required
-                            className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                        <label className="block text-sm font-medium text-zinc-300 mb-1.5">Email address</label>
+                        <input 
+                            type="email" 
+                            className="w-full px-4 py-2.5 bg-zinc-900/50 border border-border rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                            value={email} 
+                            onChange={(e) => setEmail(e.target.value)} 
+                            placeholder="you@company.com"
+                            required 
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
-                        <input
-                            type="password"
-                            required
-                            className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                        <label className="block text-sm font-medium text-zinc-300 mb-1.5">Password</label>
+                        <input 
+                            type="password" 
+                            className="w-full px-4 py-2.5 bg-zinc-900/50 border border-border rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)} 
+                            placeholder="••••••••"
+                            required 
                         />
                     </div>
-                    <button type="submit" className="w-full py-3 bg-primary hover:bg-indigo-600 text-white font-bold rounded-lg transition-colors shadow-lg shadow-indigo-500/30">
-                        Login
+                    <button 
+                        type="submit" 
+                        disabled={loading}
+                        className="w-full py-2.5 mt-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-blue-500/20"
+                    >
+                        {loading ? 'Signing In...' : 'Sign In'}
                     </button>
                 </form>
-                <div className="mt-6 text-center text-gray-400">
-                    Don't have an account? <Link to="/register" className="text-primary hover:text-indigo-400 font-medium">Sign up</Link>
+                
+                <p className="mt-8 text-center text-sm text-zinc-400">
+                    Don't have an account? <Link to="/register" className="text-primary hover:text-blue-400 font-medium transition-colors">Create one</Link>
+                </p>
+                <div className="text-center mt-4">
+                    <Link to="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">&larr; Back to Home</Link>
                 </div>
             </div>
         </div>

@@ -17,7 +17,7 @@ public class InterviewService {
     private final InterviewSessionRepository sessionRepository;
     private final InterviewQuestionRepository questionRepository;
     private final UserRepository userRepository;
-    private final OpenAIService openAIService;
+    private final AiService aiService;
     private final ObjectMapper objectMapper;
 
     public QuestionDto startInterview(StartInterviewRequest request, String userEmail) {
@@ -32,7 +32,7 @@ public class InterviewService {
                 .build();
         session = sessionRepository.save(session);
 
-        String questionText = openAIService.generateQuestion(request.getCategory(), request.getDifficulty());
+        String questionText = aiService.generateQuestion(request.getCategory(), request.getDifficulty());
         
         InterviewQuestion question = InterviewQuestion.builder()
                 .interviewSession(session)
@@ -53,7 +53,7 @@ public class InterviewService {
         InterviewQuestion question = questionRepository.findById(questionId).orElseThrow();
         question.setUserAnswer(request.getAnswer());
 
-        String evalJson = openAIService.evaluateAnswer(question.getQuestionText(), request.getAnswer());
+        String evalJson = aiService.evaluateAnswer(question.getQuestionText(), request.getAnswer());
         
         try {
             EvaluationDto eval = objectMapper.readValue(evalJson, EvaluationDto.class);
@@ -73,7 +73,7 @@ public class InterviewService {
         int currentCount = session.getQuestions().size();
         
         if (currentCount < session.getRequestedQuestionsCount()) {
-            String nextQuestionText = openAIService.generateQuestion(session.getCategory(), session.getDifficulty());
+            String nextQuestionText = aiService.generateQuestion(session.getCategory(), session.getDifficulty());
             InterviewQuestion nextQuestion = InterviewQuestion.builder()
                     .interviewSession(session)
                     .questionText(nextQuestionText)
